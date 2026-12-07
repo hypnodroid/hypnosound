@@ -65,7 +65,7 @@ for (const f of FEATURES) {
     console.log(pad(f, 20), pad(min, 24), pad(max, 24), nan ? `NaN on ${nan} spectra` : '')
 }
 
-// spectralFlux state-shape probe: AudioProcessor passes a scalar, the function indexes it.
+// spectralFlux probe: AudioProcessor should match the functional form with the previous spectrum.
 console.log('\n=== spectralFlux state-shape probe ===')
 const a2 = new AudioProcessor()
 const noiseFrames = Array.from({ length: 5 }, () => spectra.noise())

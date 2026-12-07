@@ -72,7 +72,7 @@ describe('AudioProcessor', () => {
             expect(rmsResult.stats.mean).toBe(rmsResult.value)
         })
 
-        it('previousValue is tracked for spectralFlux', () => {
+        it('spectralFlux detects the change from silence to signal', () => {
             const processor = new AudioProcessor()
             processor.spectralFlux(silence())
             const result = processor.spectralFlux(uniform(1024, 100))

@@ -20,7 +20,7 @@ class AudioProcessor {
             this[feature] = (fft) => {
                 const { previousFft, statCalculator, analyzer } = this.state[feature]
                 const value = analyzer(fft, previousFft)
-                this.state[feature].previousFft = fft.slice()
+                if (analyzer.length > 1) this.state[feature].previousFft = Float32Array.from(fft)
                 this.state[feature].previousValue = value
                 this.state[feature].stats = statCalculator(value)
                 return { value, ...this.state[feature] }

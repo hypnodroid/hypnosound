@@ -14,7 +14,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) **
   frame whenever the first frame was not silent. The processor passed the previous
   flux *value* where `spectralFlux` expects the previous *spectrum*. It now keeps a
   copy of the previous spectrum per feature, so a caller that reuses one buffer
-  (as `AnalyserNode.getByteFrequencyData` does) still gets a real difference.
+  (as `AnalyserNode.getByteFrequencyData` does) still gets a real difference. Only
+  analyzers that take a previous spectrum keep one.
+- Values change for anyone who caught the throw and kept going: the frames that did not
+  throw compared against silence and read about 3× too high (~1.29 against ~0.43 on noise).
+- The README's warning about this path is replaced by usage notes. (#26)
 
 ## [2.1.0] — 2026-11-24
 
