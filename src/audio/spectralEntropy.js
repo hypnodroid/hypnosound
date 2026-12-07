@@ -3,7 +3,7 @@ export default function spectralEntropy(fft) {
 }
 
 function toPowerSpectrum(fftData) {
-    return fftData.map((amplitude) => Math.pow(amplitude, 2))
+    return Float64Array.from(fftData, (amplitude) => amplitude * amplitude)
 }
 
 function calculateSpectralEntropy(fftData) {
