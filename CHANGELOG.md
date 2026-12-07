@@ -8,7 +8,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) **
 
 ## [2.1.1] — 2026-12-06
 
-### Fixed
+### Fixed — spectralFlux in AudioProcessor (#26)
 
 - `AudioProcessor.spectralFlux` threw `Input must be a valid number` on the second
   frame whenever the first frame was not silent. The processor passed the previous
@@ -18,7 +18,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) **
   analyzers that take a previous spectrum keep one.
 - Values change for anyone who caught the throw and kept going: the frames that did not
   throw compared against silence and read about 3× too high (~1.29 against ~0.43 on noise).
-- The README's warning about this path is replaced by usage notes. (#26)
+- The README's warning about this path is replaced by usage notes.
 
 ## [2.1.0] — 2026-11-24
 
