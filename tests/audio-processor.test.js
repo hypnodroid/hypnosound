@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import AudioProcessor from '../index.js'
 import { AudioFeatures } from '../src/audio/index.js'
+import spectralFlux from '../src/audio/spectralFlux.js'
 import { uniform, silence, randomSpectrum } from './helpers.js'
 
 describe('AudioProcessor', () => {
@@ -71,12 +72,28 @@ describe('AudioProcessor', () => {
             expect(rmsResult.stats.mean).toBe(rmsResult.value)
         })
 
-        it('previousValue is tracked for spectralFlux', () => {
+        it('spectralFlux detects the change from silence to signal', () => {
             const processor = new AudioProcessor()
             processor.spectralFlux(silence())
             const result = processor.spectralFlux(uniform(1024, 100))
             // Second call should detect change from silence to signal
             expect(result.value).toBeGreaterThan(0)
+        })
+
+        it('spectralFlux compares against the previous spectrum after a non-silent frame', () => {
+            const processor = new AudioProcessor()
+            processor.spectralFlux(uniform(1024, 100))
+            const result = processor.spectralFlux(uniform(1024, 150))
+            expect(result.value).toBe(spectralFlux(uniform(1024, 150), uniform(1024, 100)))
+        })
+
+        it('spectralFlux keeps its own copy when the caller reuses one buffer', () => {
+            const processor = new AudioProcessor()
+            const buffer = uniform(1024, 100)
+            processor.spectralFlux(buffer)
+            buffer.fill(150)
+            const result = processor.spectralFlux(buffer)
+            expect(result.value).toBe(spectralFlux(uniform(1024, 150), uniform(1024, 100)))
         })
     })
 
@@ -105,17 +122,6 @@ describe('AudioProcessor', () => {
 
     describe('all features handle small FFT sizes', () => {
         for (const feature of AudioFeatures) {
-            if (feature === 'spectralFlux') {
-                it('spectralFlux works with 8-bin FFT (first call only)', () => {
-                    const processor = new AudioProcessor()
-                    const smallFft = uniform(8, 128)
-                    // spectralFlux stores previous FFT value as a number (not array),
-                    // so only the first call works correctly in AudioProcessor
-                    const result = processor[feature](smallFft)
-                    expect(typeof result.value).toBe('number')
-                })
-                continue
-            }
             it(`${feature} works with 8-bin FFT`, () => {
                 const processor = new AudioProcessor()
                 const smallFft = uniform(8, 128)

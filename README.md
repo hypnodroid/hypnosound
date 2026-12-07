@@ -116,7 +116,7 @@ features are not 0–1 despite what you might reasonably assume.
 | `spectralCentroid` | 0 | **1.32** | **exceeds 1** |
 | `spectralCrest` | 0 | **100** | **not 0–1** |
 | `spectralEntropy` | 0 | 1 | |
-| `spectralFlux` | 0 | 2.61 | see the warning below |
+| `spectralFlux` | 0 | 2.61 | see below |
 | `spectralKurtosis` | 0.470 | 0.802 | narrow; never reaches 0 or 1 |
 | `spectralRolloff` | 0 | 0.922 | |
 | `spectralRoughness` | 0 | 0.923 | |
@@ -136,16 +136,12 @@ Three of these are worth calling out explicitly, because assuming 0–1 will bit
 `spectralKurtosis` and `spectralSkew` never approach either end of 0–1, so if you are
 mapping them to a visual parameter, rescale from their real span rather than from 0–1.
 
-### ⚠️ `spectralFlux` through `AudioProcessor` is broken
+### `spectralFlux` and the previous spectrum
 
-`AudioProcessor.spectralFlux()` **throws on roughly half of all calls** (measured: 135
-throws in 300). `spectralFlux(fft, prev)` indexes `prev` as an array, but `AudioProcessor`
-passes the previous scalar return value, producing `NaN` — which `makeCalculateStats()`
-rejects with `Input must be a valid number`. The stored `NaN` then makes the next frame
-compare against a zero-filled array, so successful calls return roughly triple the correct
-value (~1.29 versus ~0.43) and are not measuring flux at all.
-
-Use the functional form and keep the previous **spectrum** yourself:
+`spectralFlux(fft, previousFft)` compares two spectra. `AudioProcessor.spectralFlux()` keeps
+a copy of the previous spectrum for you (fixed in 2.1.1; earlier versions passed the
+previous value and threw on about half of all calls). With the functional form, keep the
+copy yourself, because `getByteFrequencyData` reuses its buffer:
 
 ```javascript
 import { spectralFlux } from 'hypnosound'
@@ -153,7 +149,7 @@ import { spectralFlux } from 'hypnosound'
 let previousFft = null
 function onFrame(fft) {
     const flux = previousFft ? spectralFlux(fft, previousFft) : 0
-    previousFft = fft.slice()   // copy: getByteFrequencyData reuses its buffer
+    previousFft = Float32Array.from(fft)
     return flux
 }
 ```

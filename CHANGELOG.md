@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) **as of
 2.0.0**. Earlier releases did not — see the note under 2.0.0.
 
+## [2.1.1] — 2026-12-06
+
+### Fixed — spectralFlux in AudioProcessor (#26)
+
+- `AudioProcessor.spectralFlux` threw `Input must be a valid number` on the second
+  frame whenever the first frame was not silent. The processor passed the previous
+  flux *value* where `spectralFlux` expects the previous *spectrum*. It now keeps a
+  copy of the previous spectrum per feature, so a caller that reuses one buffer
+  (as `AnalyserNode.getByteFrequencyData` does) still gets a real difference. Only
+  analyzers that take a previous spectrum keep one.
+- Values change for anyone who caught the throw and kept going: the frames that did not
+  throw compared against silence and read about 3× too high (~1.29 against ~0.43 on noise).
+- The README's warning about this path is replaced by usage notes.
+
 ## [2.1.0] — 2026-11-24
 
 ### Added — onset detection (#18, which carries #11, #17 and #19)
