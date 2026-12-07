@@ -6,13 +6,16 @@ import spectralRoughness from '../src/audio/spectralRoughness.js'
 import { silence, uniform, singleBin, randomSpectrum, risingSpectrum } from './helpers.js'
 
 describe('spectralEntropy', () => {
+    it('gives a Uint8Array the same entropy as its Float32Array copy', () => {
+        const fft = Uint8Array.from({ length: 64 }, (_, i) => (i * 37) % 256)
+        expect(spectralEntropy(fft)).toBeCloseTo(spectralEntropy(Float32Array.from(fft)), 10)
+    })
+
     it('returns 0 for silence', () => {
         expect(spectralEntropy(silence())).toBe(0)
     })
 
     it('returns ~1 for uniform spectrum (maximum disorder)', () => {
-        // Use a regular Array so toPowerSpectrum (which uses .map()) returns
-        // proper squared values. Uint8Array.map() clamps to 0-255, truncating squares.
         const fft = Array.from({ length: 1024 }, () => 10)
         const val = spectralEntropy(fft)
         expect(val).toBeCloseTo(1, 1)

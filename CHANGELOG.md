@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) **as of
 2.0.0**. Earlier releases did not — see the note under 2.0.0.
 
+## [2.1.2] — 2026-12-06
+
+### Fixed — spectralEntropy on a Uint8Array (#27)
+
+- `spectralEntropy` squared the spectrum with `TypedArray.map`, which keeps the input's
+  type, so a `Uint8Array` from `getByteFrequencyData` wrapped every square modulo 256.
+  It now squares into a `Float64Array`. Entropy from byte spectra changes accordingly;
+  `Float32Array` and plain-array input is unchanged.
+
 ## [2.1.1] — 2026-12-06
 
 ### Fixed — spectralFlux in AudioProcessor (#26)
