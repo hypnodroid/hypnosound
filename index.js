@@ -18,11 +18,11 @@ class AudioProcessor {
         }, {})
         for (const feature of AudioFeatures) {
             this[feature] = (fft) => {
-                const { previousValue = 0, statCalculator, analyzer } = this.state[feature]
-                const value = analyzer(fft, previousValue)
+                const { previousFft, statCalculator, analyzer } = this.state[feature]
+                const value = analyzer(fft, previousFft)
+                this.state[feature].previousFft = fft.slice()
                 this.state[feature].previousValue = value
-                this.state[feature].statCalculator = statCalculator
-                this.state[feature].stats = statCalculator(value, previousValue)
+                this.state[feature].stats = statCalculator(value)
                 return { value, ...this.state[feature] }
             }
         }
